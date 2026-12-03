@@ -5,9 +5,9 @@ using System.Text.Json.Serialization;
 namespace Pulsant.Api.Serialization;
 
 /// <summary>
-/// Reads a nullable <see cref="DateTimeOffset"/> from ISO 8601 text (Pulsant's usual <c>2026-01-02T03:04:05</c>
-/// carries no offset and is UTC, so text without an offset is read as UTC) or from Unix epoch seconds (a number or numeric
-/// string, fractions kept to the millisecond). JSON <c>null</c>, an empty string and 0 read as <see langword="null"/>;
+/// Reads a nullable <see cref="DateTimeOffset"/> from ISO 8601 text (text without an offset is read as UTC; Pulsant's
+/// offset-less UK local times need <see cref="UkLocalDateTimeOffsetConverter"/>) or from Unix epoch seconds (a number or
+/// numeric string, fractions kept to the millisecond). JSON <c>null</c>, an empty string and 0 read as <see langword="null"/>;
 /// unreadable text or a value outside the range of <see cref="DateTimeOffset"/> raises a <see cref="JsonException"/>.
 /// Writes UTC ISO 8601 text (see <see cref="PulsantFormatting.FormatDate(DateTimeOffset)"/>). Registered in
 /// <see cref="PulsantJson.Options"/> for every <c>DateTimeOffset?</c> property.

@@ -72,6 +72,45 @@ tests. If you need a core change, stop and ask the lead, saying exactly what and
   `IReadOnlyList<T>` defaulting to `[]`, strings `string?`. `PulsantJson.Options` reads loose types (`"1"`, `"true"`,
   quoted numbers, empty strings, epoch seconds), so do not add converters.
 
+## What the live API returns (captured 2026-12-03, read-only GETs)
+
+The documentation gives no response bodies; these shapes were captured from the live API. Field names are exact.
+
+- **Errors:** `{"error": "<text>"}` with the documented status (the error mapper already reads it). Examples:
+  404 `Ticket with given ID does not exist or you are not permitted to view`, 404
+  `Service with given ID does not exist or you are not permitted to view`, 400
+  `Invalid status given, must be one or more of: open, resolved, closed`, 400
+  `Invalid order given, must be one of: updated, created`, 400
+  `Invalid filter given, must be one or more of: mine, awaiting`, 400 `Limit is set too low`. An invalid API key gets
+  400 with an empty `text/html` body (not 401).
+- **Timestamps:** `created` and `updated` are `yyyy-MM-dd HH:mm:ss` in **UK local time**; `created-iso8601` is the same
+  instant with its offset (`+00:00` or `+01:00`). Model `Created` from `created-iso8601` (the naive `created` stays in
+  `AdditionalProperties`) and `Updated` from `updated` with
+  `[JsonConverter(typeof(UkLocalDateTimeOffsetConverter))]`.
+- **`GET tickets`:** `{results, previousoffset, nextoffset, tickets: [Ticket]}`.
+- **Ticket:** `id` (a string such as two lower-case letters and seven digits, **or** an integer: model it `string`,
+  and take ticket IDs as `string ticketId` everywhere), `subject` string, `created`, `created-iso8601`, `status`
+  (`open`, `resolved`, `closed`), `subscribers` (array of email strings), `awaiting` bool, `mine` bool, `updated`
+  (absent on some tickets).
+- **`GET tickets/{id}`:** `{results?, previousoffset?, nextoffset?, ticket: Ticket, events: [TicketEvent]}`. Tickets with
+  numeric IDs carry the paging fields and honour `limit`/`offset`/`order`; tickets with prefixed IDs omit them and
+  return every event regardless. Derive the response from `PulsantPage` (its `Results` is nullable for this reason).
+- **TicketEvent:** `id` (an integer or a 32-character string: model it `string`), `created`, `created-iso8601`,
+  `message` (string or null), `staff` (string or null), `customer` (string or null), `type` (only `Message` seen: keep it
+  a `string`).
+- **`GET services`:** `{results, previousoffset, nextoffset, services: [Service]}`; `type` filter is comma-separated
+  (`services?type=crossconnect,cl_colo` works).
+- **Service:** `id` integer, `type` string (seen: `cl_colo`, `cl_colo_allocation`, `crossconnect`, `edgefabricport`:
+  an open set, keep it `string`), `title`, `description` (may be empty), `solution`, `state` (`live` seen: `string`),
+  `canview` bool, `canedit` bool.
+- **`GET services/{id}`:** `{service: Service, message: string, details: []}`. `message` was
+  `This service type has no extra details to display` and `details` empty for every service type on the account, so
+  model `Details` as `IReadOnlyList<JsonElement>` (documented as unmodelled).
+- **Writes** were not run (tickets reach Pulsant staff). The documentation's PHP example reads the new ticket's ID from
+  `response['ticket']['id']`, so `POST tickets` returns at least `{ticket: {id}}`: return a nullable model with a
+  `Ticket` property. For replies, subscriber changes and description edits the body is unknown: return a nullable
+  `PulsantObject`-derived result model whose `AdditionalProperties` hold whatever comes back, and say so in `<remarks>`.
+
 ## Tests (Pulsant.Api.Test, xUnit v3 + AwesomeAssertions)
 
 - One test class per interface: `Pulsant.Api.Test/Groups/<Interface without I>Tests.cs`, split into partial files when
