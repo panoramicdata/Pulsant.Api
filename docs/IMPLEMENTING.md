@@ -63,10 +63,10 @@ tests. If you need a core change, stop and ask the lead, saying exactly what and
 
 ## Request and response models
 
-- Request bodies are JSON (the API also takes form posts, which this library does not use). `PulsantJson` writes
-  property names in lower case without separators (`ServiceId` is `serviceid`), so a property needs
-  `[JsonPropertyName]` only when the wire name differs from that. Required fields use `required`; everything else is
-  nullable and omitted when `null`.
+- Request bodies are JSON (the API also takes form posts, which this library does not use). Put
+  `[JsonPropertyName("wire")]` on **every** model property, request and response (`ApiSurfaceTests` enforces it), or
+  `[AliasAs("wire")]` on query options. Required fields use `required`; everything else is nullable and omitted when
+  `null`.
 - Response models derive from `PulsantObject`. Model every field the live API returned; anything else stays in
   `AdditionalProperties`. IDs `long`, counts `int?`, booleans `bool?`, timestamps `DateTimeOffset?`, lists
   `IReadOnlyList<T>` defaulting to `[]`, strings `string?`. `PulsantJson.Options` reads loose types (`"1"`, `"true"`,
@@ -88,23 +88,23 @@ The documentation gives no response bodies; these shapes were captured from the 
   `AdditionalProperties`) and `Updated` from `updated` with
   `[JsonConverter(typeof(UkLocalDateTimeOffsetConverter))]`.
 - **`GET tickets`:** `{results, previousoffset, nextoffset, tickets: [Ticket]}`.
-- **Ticket:** `id` (a string such as two lower-case letters and seven digits, **or** an integer: model it `string`,
+- **Ticket:** `id` (an integer such as `12345678`, **or** a string such as `CS1234567`: model it `string`,
   and take ticket IDs as `string ticketId` everywhere), `subject` string, `created`, `created-iso8601`, `status`
   (`open`, `resolved`, `closed`), `subscribers` (array of email strings), `awaiting` bool, `mine` bool, `updated`
   (absent on some tickets).
 - **`GET tickets/{id}`:** `{results?, previousoffset?, nextoffset?, ticket: Ticket, events: [TicketEvent]}`. Tickets with
-  numeric IDs carry the paging fields and honour `limit`/`offset`/`order`; tickets with prefixed IDs omit them and
-  return every event regardless. Derive the response from `PulsantPage` (its `Results` is nullable for this reason).
+  numeric IDs carry the paging fields and honour `limit`, `offset` and `order` (verified); `CS` tickets omit the paging
+  fields and ignore all three, returning every event in a fixed order (verified). Derive the response from `PulsantPage` (its `Results` is nullable for this reason).
 - **TicketEvent:** `id` (an integer or a 32-character string: model it `string`), `created`, `created-iso8601`,
   `message` (string or null), `staff` (string or null), `customer` (string or null), `type` (only `Message` seen: keep it
   a `string`).
 - **`GET services`:** `{results, previousoffset, nextoffset, services: [Service]}`; `type` filter is comma-separated
   (`services?type=crossconnect,cl_colo` works).
-- **Service:** `id` integer, `type` string (seen: `cl_colo`, `cl_colo_allocation`, `crossconnect`, `edgefabricport`:
+- **Service:** `id` integer, `type` string (for example `crossconnect`, `cl_colo`:
   an open set, keep it `string`), `title`, `description` (may be empty), `solution`, `state` (`live` seen: `string`),
   `canview` bool, `canedit` bool.
 - **`GET services/{id}`:** `{service: Service, message: string, details: []}`. `message` was
-  `This service type has no extra details to display` and `details` empty for every service type on the account, so
+  `This service type has no extra details to display` and `details` empty in every response seen, so
   model `Details` as `IReadOnlyList<JsonElement>` (documented as unmodelled).
 - **Writes** were not run (tickets reach Pulsant staff). The documentation's PHP example reads the new ticket's ID from
   `response['ticket']['id']`, so `POST tickets` returns at least `{ticket: {id}}`: return a nullable model with a

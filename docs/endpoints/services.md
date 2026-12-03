@@ -4,7 +4,7 @@ From the Pulsant Customer API documentation (portal.pulsant.com/api, Services se
 
 | Method | Path | Client method | Test |
 |---|---|---|---|
-| GET | `services` | | |
-| GET | `services/{id}` | | |
-| PUT | `services/{id}` | | |
-| POST | `services/{id}/edit` | | |
+| GET | `services` | `IServices.ListAsync` | `ServicesTests.ListAsync_SendsTheFiltersAndPaging` |
+| GET | `services/{id}` | `IServices.GetAsync` | `ServicesTests.GetAsync_SendsGet_AndMapsTheDetails` |
+| PUT | `services/{id}` | `IServices.UpdateDescriptionAsync` | `ServicesTests.UpdateDescriptionAsync_SendsPutWithTheDescription` |
+| POST | `services/{id}/edit` | `IServices.UpdateDescriptionViaPostAsync` | `ServicesTests.UpdateDescriptionViaPostAsync_SendsPostToEdit` |

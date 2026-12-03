@@ -45,6 +45,34 @@ public class UkLocalDateTimeOffsetConverterTests
 		Json.Write<DateTimeOffset?>(Converter, null).Should().Be("null");
 	}
 
+	[Theory]
+	[InlineData(typeof(TimeZoneNotFoundException))]
+	[InlineData(typeof(InvalidTimeZoneException))]
+	public void LoadUkTimeZone_WithoutTimeZoneData_FallsBackToTheBuiltInRule(Type exceptionType)
+	{
+		var zone = UkLocalDateTimeOffsetConverter.LoadUkTimeZone(_ => throw (Exception)Activator.CreateInstance(exceptionType)!);
+
+		zone.DisplayName.Should().Be("UK");
+	}
+
+	[Fact]
+	public void LoadUkTimeZone_UsesTheSystemZoneWhenThereIsOne()
+		=> UkLocalDateTimeOffsetConverter.LoadUkTimeZone(TimeZoneInfo.FindSystemTimeZoneById).DisplayName.Should().NotBe("UK");
+
+	[Fact]
+	public void BuiltInUkTimeZone_AgreesWithTheSystemZone_EveryHourOfTwoYears()
+	{
+		var builtIn = UkLocalDateTimeOffsetConverter.BuiltInUkTimeZone();
+		var system = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+
+		var mismatches = Enumerable.Range(0, 2 * 366 * 24)
+			.Select(h => new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero).AddHours(h))
+			.Where(utc => builtIn.GetUtcOffset(utc) != system.GetUtcOffset(utc))
+			.ToList();
+
+		mismatches.Should().BeEmpty();
+	}
+
 	private sealed class Stamped
 	{
 		[JsonConverter(typeof(UkLocalDateTimeOffsetConverter))]

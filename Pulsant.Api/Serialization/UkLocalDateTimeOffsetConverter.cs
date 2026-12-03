@@ -15,8 +15,32 @@ internal sealed class UkLocalDateTimeOffsetConverter : JsonConverter<DateTimeOff
 {
 	private static readonly TolerantDateTimeOffsetConverter Tolerant = new();
 
-	/// <summary>The UK time zone, by its IANA ID (available on Windows through ICU as well as on Linux and macOS).</summary>
-	internal static TimeZoneInfo UkTimeZone { get; } = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+	/// <summary>The UK time zone: the system's Europe/London, or the built-in UK rule on a host without time zone data.</summary>
+	internal static TimeZoneInfo UkTimeZone { get; } = LoadUkTimeZone(TimeZoneInfo.FindSystemTimeZoneById);
+
+	internal static TimeZoneInfo LoadUkTimeZone(Func<string, TimeZoneInfo> find)
+	{
+		try
+		{
+			return find("Europe/London");
+		}
+		catch (Exception exception) when (exception is TimeZoneNotFoundException or InvalidTimeZoneException)
+		{
+			return BuiltInUkTimeZone();
+		}
+	}
+
+	/// <summary>GMT, with BST (+1) from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October.</summary>
+	internal static TimeZoneInfo BuiltInUkTimeZone()
+	{
+		var rule = TimeZoneInfo.AdjustmentRule.CreateAdjustmentRule(
+			DateTime.MinValue.Date,
+			DateTime.MaxValue.Date,
+			TimeSpan.FromHours(1),
+			TimeZoneInfo.TransitionTime.CreateFloatingDateRule(new DateTime(1, 1, 1, 1, 0, 0, DateTimeKind.Unspecified), 3, 5, DayOfWeek.Sunday),
+			TimeZoneInfo.TransitionTime.CreateFloatingDateRule(new DateTime(1, 1, 1, 2, 0, 0, DateTimeKind.Unspecified), 10, 5, DayOfWeek.Sunday));
+		return TimeZoneInfo.CreateCustomTimeZone("Europe/London", TimeSpan.Zero, "UK", "GMT", "BST", [rule]);
+	}
 
 	/// <inheritdoc />
 	public override bool HandleNull => true;
