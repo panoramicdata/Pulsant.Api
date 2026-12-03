@@ -12,7 +12,6 @@ internal static class PulsantFormatting
 	public static string FormatScalar(object value)
 		=> value switch
 		{
-			string text => text,
 			bool flag => flag ? "true" : "false",
 			Enum member => WireNames.Of(member),
 			DateTimeOffset moment => FormatDate(moment),

@@ -18,7 +18,7 @@ internal sealed class AuthenticationHandler : DelegatingHandler
 	}
 
 	/// <summary><c>Pulsant.Api/&lt;assembly version&gt;</c>.</summary>
-	internal static string DefaultUserAgent { get; } = $"Pulsant.Api/{typeof(AuthenticationHandler).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"}";
+	internal static string DefaultUserAgent { get; } = $"Pulsant.Api/{typeof(AuthenticationHandler).Assembly.GetName().Version!.ToString(3)}";
 
 	/// <inheritdoc />
 	protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
