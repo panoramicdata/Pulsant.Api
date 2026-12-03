@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project>
+	<PropertyGroup>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+	</PropertyGroup>
+	<ItemGroup>
+		<!-- Pulsant.Api -->
+		<PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
+		<PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94" />
+		<PackageVersion Include="Refit" Version="17.1.0" />
+		<PackageVersion Include="Refit.Reflection" Version="17.1.0" />
+		<!-- Test projects -->
+		<PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
+		<PackageVersion Include="AwesomeAssertions.Analyzers" Version="9.0.8" />
+		<PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
+		<PackageVersion Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.0" />
+		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+		<PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+		<PackageVersion Include="xunit.v3" Version="4.0.3" />
+	</ItemGroup>
+</Project>

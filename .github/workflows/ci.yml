@@ -1,0 +1,155 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['[0-9]*.[0-9]*.[0-9]*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.0.x
+
+    - name: Restore
+      run: dotnet restore
+
+    - name: Build
+      run: dotnet build --configuration Release --no-restore
+
+    # Unit tests only: they need no network.
+    # The integration tests need live Pulsant credentials (see docs/TESTING.md), which CI does not have.
+    - name: Unit tests
+      run: dotnet test --project Pulsant.Api.Test/Pulsant.Api.Test.csproj --configuration Release --no-build
+
+    - name: Pack
+      run: dotnet pack --configuration Release --no-build --output ./artifacts
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: packages
+        path: |
+          ./artifacts/*.nupkg
+          ./artifacts/*.snupkg
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.0.x
+
+    - name: Build tests
+      run: dotnet build Pulsant.Api.Test/Pulsant.Api.Test.csproj --configuration Debug
+
+    # Microsoft.Testing.Extensions.CodeCoverage 18.12 does not resolve a relative --coverage-settings path
+    # against the working directory, so pass it absolute.
+    - name: Run unit tests with coverage
+      run: >-
+        ./Pulsant.Api.Test/bin/Debug/net11.0/Pulsant.Api.Test
+        --coverage
+        --coverage-settings ${{ github.workspace }}/coverage.config
+        --coverage-output-format cobertura
+        --coverage-output coverage.cobertura.xml
+
+    - name: Upload coverage to Codacy
+      if: github.event_name == 'push'
+      continue-on-error: true
+      uses: codacy/codacy-coverage-reporter-action@v1
+      with:
+        project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
+        coverage-reports: Pulsant.Api.Test/bin/Debug/net11.0/TestResults/coverage.cobertura.xml
+
+    - name: Upload coverage artifact
+      if: always()
+      continue-on-error: true
+      uses: actions/upload-artifact@v7
+      with:
+        name: coverage
+        path: Pulsant.Api.Test/bin/Debug/net11.0/TestResults/coverage.cobertura.xml
+        retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      id-token: write
+    steps:
+    - name: Download artifacts
+      uses: actions/download-artifact@v8
+      with:
+        name: packages
+        path: ./artifacts
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.0.x
+
+    - name: Login to NuGet
+      id: login
+      uses: NuGet/login@v1
+      with:
+        user: david_n_m_bond
+
+    # No --skip-duplicate: a nuget.org Conflict must fail the run, not pass it with nothing published.
+    - name: Push to NuGet
+      run: dotnet nuget push ./artifacts/*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+
+  codacy-gate:
+    # Fails the pull request unless Codacy Static Code Analysis finishes with success for its head commit.
+    # Require this one check in branch protection: its name is the job id, codacy-gate.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: read
+    steps:
+    - name: Wait for Codacy Static Code Analysis
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        deadline=$((SECONDS + 1500))
+        url="https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs?check_name=Codacy%20Static%20Code%20Analysis&per_page=100"
+        while true; do
+          body=$(curl -sS --fail -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$url") || {
+            echo "::warning::The GitHub API call failed, retrying."
+            body=""
+          }
+          status=$(printf '%s' "$body" | grep -o '"status": *"[a-z_]*"' | head -n 1 | cut -d '"' -f 4)
+          conclusion=$(printf '%s' "$body" | grep -o '"conclusion": *"[a-z_]*"' | head -n 1 | cut -d '"' -f 4)
+          if [ "$status" = "completed" ]; then
+            if [ "$conclusion" = "success" ]; then
+              echo "Codacy Static Code Analysis succeeded for $HEAD_SHA."
+              exit 0
+            fi
+            echo "::error::Codacy Static Code Analysis finished with '$conclusion' for $HEAD_SHA. Open the Codacy check on this pull request for the new issues."
+            exit 1
+          fi
+          echo "Codacy Static Code Analysis: ${status:-not reported yet}"
+          if [ "$SECONDS" -ge "$deadline" ]; then
+            echo "::error::Codacy did not report Static Code Analysis for $HEAD_SHA within 25 minutes. Check that the repository is enabled in Codacy."
+            exit 1
+          fi
+          sleep 30
+        done

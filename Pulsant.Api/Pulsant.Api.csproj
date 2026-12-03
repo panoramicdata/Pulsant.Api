@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<NeutralResourcesLanguage>en</NeutralResourcesLanguage>
+		<!-- RF006: Refit's source generator falls back to the reflection request builder for some
+		     signatures. PulsantClient creates its clients with RestService.For<T>(), which the diagnostic
+		     permits; this library is not trimmed or AOT-published. -->
+		<NoWarn>$(NoWarn);RF006</NoWarn>
+		<PackageId>Pulsant.Api</PackageId>
+		<Owners>Panoramic Data Limited</Owners>
+		<PackageProjectUrl>https://github.com/panoramicdata/Pulsant.Api</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/panoramicdata/Pulsant.Api</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageIcon>Icon.png</PackageIcon>
+		<Description>A typed, modern .NET client for the Pulsant Customer API (portal.pulsant.com/api, v2): support tickets (list, raise, view, reply, subscribers) and services (list, view, edit description), with API key authentication, paging helpers, a read-only mode and rate-limit aware retries.</Description>
+		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+		<IncludeSymbols>true</IncludeSymbols>
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<PackageTags>Pulsant;Customer Portal;Support Tickets;Datacentre;Colocation;Cloud;REST;PanoramicData</PackageTags>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Nerdbank.GitVersioning" PrivateAssets="all" />
+		<PackageReference Include="Refit" />
+		<PackageReference Include="Refit.Reflection" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="Icon.png" Pack="true" PackagePath="" />
+		<None Include="..\README.md" Link="README.md" Pack="true" PackagePath="" />
+	</ItemGroup>
+	<ItemGroup>
+		<InternalsVisibleTo Include="Pulsant.Api.Test" />
+	</ItemGroup>
+</Project>
