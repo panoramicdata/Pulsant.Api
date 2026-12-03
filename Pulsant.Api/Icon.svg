@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="55.299999"
+   height="55.299999"
+   viewBox="0 0 55.3 55.3"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="Icon.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   inkscape:export-filename="Icon.png"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="12.621337"
+     inkscape:cx="69.762816"
+     inkscape:cy="29.117359"
+     inkscape:window-width="3440"
+     inkscape:window-height="1369"
+     inkscape:window-x="2552"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <g
+     id="g1"
+     transform="matrix(0.82976782,0,0,0.82976782,4.7196762,4.7060965)">
+    <path
+       id="Path_1"
+       data-name="Path 1"
+       d="M 27.722,55.285 V 49.63 a 21.962,21.962 0 0 0 15.608,-6.447 21.933,21.933 0 0 0 0,-31.107 l 4,-3.959 a 27.637,27.637 0 0 1 8.111,19.541 27.357,27.357 0 0 1 -2.18,10.745 27.991,27.991 0 0 1 -5.931,8.794 27.318,27.318 0 0 1 -8.824,5.916 27.51,27.51 0 0 1 -10.784,2.177 z"
+       fill="#d7006d" />
+    <path
+       id="Path_2"
+       data-name="Path 2"
+       d="m 19.75,35.604 a 11.231,11.231 0 0 1 7.973,-19.175 v 5.655 a 5.6,5.6 0 0 0 -3.973,9.559 l -4,3.959 z"
+       fill="#00a1e4" />
+    <path
+       id="Path_3"
+       data-name="Path 3"
+       d="M 8.116,47.2 A 27.609,27.609 0 0 1 2.184,16.883 27.991,27.991 0 0 1 8.116,8.089 27.319,27.319 0 0 1 16.94,2.177 27.753,27.753 0 0 1 27.752,0 V 5.655 A 21.981,21.981 0 0 0 12.144,43.21 Z"
+       fill="#8cc740" />
+    <path
+       id="Path_4"
+       data-name="Path 4"
+       d="m 41.513,41.4 -4,-3.987 A 13.664,13.664 0 0 0 41.57,27.656 13.813,13.813 0 0 0 27.75,13.884 V 8.229 A 19.4,19.4 0 0 1 41.513,41.4 Z"
+       fill="#a64299" />
+    <path
+       id="Path_5"
+       data-name="Path 5"
+       d="M 27.723,47.085 A 19.423,19.423 0 0 1 13.933,13.913 l 4.029,3.987 a 13.788,13.788 0 0 0 9.761,23.557 z"
+       fill="#00b28b" />
+  </g>
+</svg>
