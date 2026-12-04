@@ -24,9 +24,7 @@ internal sealed class TolerantDateTimeOffsetConverter : JsonConverter<DateTimeOf
 	/// <inheritdoc />
 	public override DateTimeOffset? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		if (reader.TokenType == JsonTokenType.String
-			&& reader.GetString()!.Trim() is { Length: > 0 } text
-			&& !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+		if (TolerantReader.ReadDateText(ref reader) is { } text)
 		{
 			return DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var parsed)
 				? parsed

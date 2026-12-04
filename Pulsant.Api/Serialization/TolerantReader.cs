@@ -59,6 +59,17 @@ internal static class TolerantReader
 			_ => throw new JsonException($"Cannot read a number from a JSON {reader.TokenType}.")
 		};
 
+	/// <summary>
+	/// The trimmed text of a JSON string holding a date: <see langword="null"/> for any other token, an empty string, or a
+	/// number in a string (epoch seconds, which the date converters read as a number). The reader does not advance.
+	/// </summary>
+	public static string? ReadDateText(ref Utf8JsonReader reader)
+		=> reader.TokenType == JsonTokenType.String
+			&& reader.GetString()!.Trim() is { Length: > 0 } text
+			&& !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out _)
+				? text
+				: null;
+
 	/// <summary>Parses number text as an <see cref="long"/>, accepting a whole-valued decimal such as <c>5.0</c>.</summary>
 	public static long ParseInt64(string text)
 	{
