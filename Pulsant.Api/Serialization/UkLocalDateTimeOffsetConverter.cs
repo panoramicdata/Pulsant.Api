@@ -48,11 +48,9 @@ internal sealed class UkLocalDateTimeOffsetConverter : JsonConverter<DateTimeOff
 	/// <inheritdoc />
 	public override DateTimeOffset? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
-		if (reader.TokenType == JsonTokenType.String
-			&& reader.GetString()!.Trim() is { Length: > 0 } text
+		if (TolerantReader.ReadDateText(ref reader) is { } text
 			&& DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var local)
-			&& local.Kind == DateTimeKind.Unspecified
-			&& !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+			&& local.Kind == DateTimeKind.Unspecified)
 		{
 			return FromUkLocal(local);
 		}
