@@ -26,8 +26,9 @@ public class TicketsIntegrationTests(PulsantFixture fixture)
 
 	/// <summary>
 	/// Pulsant applies the status filter to numeric-ID tickets only: CS tickets are listed whatever their status (seen
-	/// 2026-12-04), so only the numeric ones are checked. The first status asked for matches none of this account's
-	/// numeric tickets, so a non-empty result shows both comma-separated values were read.
+	/// 2026-12-04), so only the numeric ones are checked. A non-empty result shows Pulsant accepted the comma-separated
+	/// list (no 400) and did not read only its first value, which matches none of this account's numeric tickets; it does
+	/// not rule out reading only the last.
 	/// </summary>
 	[Fact]
 	public async Task ListAsync_FiltersNumericTicketsByStatus()
