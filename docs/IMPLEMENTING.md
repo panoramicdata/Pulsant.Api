@@ -87,7 +87,9 @@ The documentation gives no response bodies; these shapes were captured from the 
   instant with its offset (`+00:00` or `+01:00`). Model `Created` from `created-iso8601` (the naive `created` stays in
   `AdditionalProperties`) and `Updated` from `updated` with
   `[JsonConverter(typeof(UkLocalDateTimeOffsetConverter))]`.
-- **`GET tickets`:** `{results, previousoffset, nextoffset, tickets: [Ticket]}`.
+- **`GET tickets`:** `{results, previousoffset, nextoffset, tickets: [Ticket]}`. The `status` filter applies only to tickets
+  with numeric IDs: `CS` tickets are listed whatever their status (verified 2026-12-04; `filter`, `search` and `order`
+  were not checked for them). A comma-separated `status=resolved,closed` is accepted.
 - **Ticket:** `id` (an integer such as `12345678`, **or** a string such as `CS1234567`: model it `string`,
   and take ticket IDs as `string ticketId` everywhere), `subject` string, `created`, `created-iso8601`, `status`
   (`open`, `resolved`, `closed`), `subscribers` (array of email strings), `awaiting` bool, `mine` bool, `updated`

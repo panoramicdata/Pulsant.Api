@@ -15,7 +15,12 @@ public class EmptyBodyTests
 	private static readonly Dictionary<string, Func<PulsantClient, CancellationToken, Task<object?>>> Writes = new()
 	{
 		["IServices.UpdateDescriptionAsync"] = async (c, ct) => await c.Services.UpdateDescriptionAsync(1, new() { Description = "x" }, ct),
-		["IServices.UpdateDescriptionViaPostAsync"] = async (c, ct) => await c.Services.UpdateDescriptionViaPostAsync(1, new() { Description = "x" }, ct)
+		["IServices.UpdateDescriptionViaPostAsync"] = async (c, ct) => await c.Services.UpdateDescriptionViaPostAsync(1, new() { Description = "x" }, ct),
+		["ITickets.CreateAsync"] = async (c, ct) => await c.Tickets.CreateAsync(new() { Subject = "x", Message = "y" }, ct),
+		["ITickets.ReplyAsync"] = async (c, ct) => await c.Tickets.ReplyAsync("1", new() { Message = "x" }, ct),
+		["ITickets.AddSubscriberAsync"] = async (c, ct) => await c.Tickets.AddSubscriberAsync("1", new() { Subscriber = "ops@example.com" }, ct),
+		["ITickets.RemoveSubscriberAsync"] = async (c, ct) => await c.Tickets.RemoveSubscriberAsync("1", "ops@example.com", ct),
+		["ITickets.RemoveSubscriberViaPostAsync"] = async (c, ct) => await c.Tickets.RemoveSubscriberViaPostAsync("1", "ops@example.com", ct)
 	};
 
 	public static TheoryData<string> WriteNames => [.. Writes.Keys];
